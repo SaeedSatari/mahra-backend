@@ -1,0 +1,94 @@
+name: mahra
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mahra}
+      POSTGRES_USER: ${POSTGRES_USER:-mahra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mahra-local}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-mahra-local}"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD:-mahra-local} ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # NOTE: MinIO images were removed from Docker Hub; pulled from quay.io. If this fails, see docs/decisions/0005.
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mahra-local}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mahra-local-secret}
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on:
+      minio: {condition: service_healthy}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-mahra-local} ${MINIO_ROOT_PASSWORD:-mahra-local-secret} &&
+      mc mb --ignore-existing local/${STORAGE_BUCKET:-mahra-media} &&
+      mc anonymous set none local/${STORAGE_BUCKET:-mahra-media}"
+    restart: "no"
+
+  app:
+    build: .
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mahra}
+      DB_USER: ${POSTGRES_USER:-mahra}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-mahra-local}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-mahra-local}
+      STORAGE_ENDPOINT: http://minio:9000
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-mahra-media}
+      STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER:-mahra-local}
+      STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-mahra-local-secret}
+    ports:
+      - "8080:8080"
+      - "127.0.0.1:8081:8081"   # management port: localhost only
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.0.1
+    volumes: ["./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-mahra-local}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

@@ -1,0 +1,13 @@
+# Container-backed values are injected by Testcontainers in tests.
+management:
+  tracing:
+    sampling:
+      probability: 0.0
+mahra:
+  api-docs-public: false
+  storage:
+    region: us-east-1
+    bucket: mahra-test
+    access-key: minioadmin
+    secret-key: minioadmin
+    path-style-access: true

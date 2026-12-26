@@ -1,0 +1,31 @@
+# Shared by staging and production (activated through a profile group). No insecure defaults:
+# any missing environment variable fails startup.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      ssl:
+        enabled: ${REDIS_TLS:true}
+logging:
+  structured:
+    format:
+      console: logstash
+management:
+  otlp:
+    tracing:
+      endpoint: ${OTLP_ENDPOINT}
+mahra:
+  api-docs-public: false
+  storage:
+    endpoint: ${STORAGE_ENDPOINT}
+    region: ${STORAGE_REGION}
+    bucket: ${STORAGE_BUCKET}
+    access-key: ${STORAGE_ACCESS_KEY}
+    secret-key: ${STORAGE_SECRET_KEY}
+    path-style-access: ${STORAGE_PATH_STYLE:false}

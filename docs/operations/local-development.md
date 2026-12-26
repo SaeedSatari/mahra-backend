@@ -1,0 +1,24 @@
+# Local development
+
+Prerequisites: JDK 21+, Maven 3.9+, Docker with Compose v2.
+
+```bash
+cp .env.example .env
+docker compose up -d postgres redis minio minio-init   # infrastructure only
+SPRING_PROFILES_ACTIVE=local mvn spring-boot:run        # app from the IDE/CLI
+# or everything in containers:
+docker compose up --build
+docker compose --profile observability up -d            # adds Prometheus + Grafana
+```
+
+| What | Where |
+|---|---|
+| API | http://localhost:8080 (everything except docs/health needs authentication until Phase 2) |
+| Swagger UI (local only) | http://localhost:8080/swagger-ui.html |
+| Readiness / liveness | http://localhost:8081/actuator/health/readiness, `/liveness` |
+| Metrics | http://localhost:8081/actuator/prometheus |
+| MinIO console | http://localhost:9001 |
+
+Tests: `mvn verify` (Docker must be running; Testcontainers starts PostgreSQL, Redis and MinIO).
+
+Production and staging profiles have no defaults: every variable in `application-deployed.yml` must be set or startup fails.

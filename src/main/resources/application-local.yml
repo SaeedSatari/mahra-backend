@@ -1,0 +1,24 @@
+# Local development only. Credentials here match compose.yaml / .env.example and are NOT secrets.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mahra}
+    username: ${DB_USER:mahra}
+    password: ${DB_PASSWORD:mahra-local}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:mahra-local}
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+mahra:
+  api-docs-public: true
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+    region: ${STORAGE_REGION:us-east-1}
+    bucket: ${STORAGE_BUCKET:mahra-media}
+    access-key: ${STORAGE_ACCESS_KEY:mahra-local}
+    secret-key: ${STORAGE_SECRET_KEY:mahra-local-secret}
+    path-style-access: true
