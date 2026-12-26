@@ -22,3 +22,6 @@ mahra:
     access-key: ${STORAGE_ACCESS_KEY:mahra-local}
     secret-key: ${STORAGE_SECRET_KEY:mahra-local-secret}
     path-style-access: true
+  security:
+    jwt:
+      ephemeral-keys: true   # dev only: tokens are invalidated on every restart

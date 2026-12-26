@@ -29,3 +29,10 @@ mahra:
     access-key: ${STORAGE_ACCESS_KEY}
     secret-key: ${STORAGE_SECRET_KEY}
     path-style-access: ${STORAGE_PATH_STYLE:false}
+  security:
+    jwt:
+      active-kid: ${JWT_ACTIVE_KID}
+      # Keys come from env: MAHRA_SECURITY_JWT_KEYS_0_KID / _PRIVATE_KEY / _PUBLIC_KEY (PKCS8 / X.509 PEM), then _1_... for rotation.
+    bootstrap:
+      super-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+      super-admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}

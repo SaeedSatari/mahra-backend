@@ -36,9 +36,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
             case UNPROCESSABLE -> HttpStatus.UNPROCESSABLE_ENTITY;
+            case TOO_MANY_REQUESTS -> HttpStatus.TOO_MANY_REQUESTS;
         };
         ProblemDetail pd = problem(status, ex.code(), ex.getMessage(), req.getRequestURI());
         return ResponseEntity.status(status).body(pd);
+    }
+
+    /** Unique-constraint races surface as a generic conflict; constraint names are never exposed. */
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    ResponseEntity<Object> handleIntegrity(org.springframework.dao.DataIntegrityViolationException ex,
+            HttpServletRequest req) {
+        log.warn("Data integrity violation on {}", req.getRequestURI());
+        ProblemDetail pd = problem(HttpStatus.CONFLICT, "CONFLICT",
+                "The request conflicts with existing data.", req.getRequestURI());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(pd);
     }
 
     @ExceptionHandler(Exception.class)

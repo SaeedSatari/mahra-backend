@@ -11,4 +11,4 @@ Layer 1  identity · media
 Layer 0  shared (technical kernel only)
 ```
 
-Only `shared` exists in Phase 1. Each business module follows `api / application / domain / infrastructure`.
+Phase 2 adds `identity` (public API: `Role`, `UserSummary`, `UserDirectory`) and `seller` (depends only on that API). Each business module follows `api / application / domain / infrastructure`.

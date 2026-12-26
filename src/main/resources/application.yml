@@ -73,3 +73,15 @@ mahra:
   cache:
     default-ttl: 10m
     policies: {}
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:https://api.mahra.com}
+      access-token-ttl: 15m
+      refresh-token-ttl: 30d
+      ephemeral-keys: false
+    rate-limits:
+      login-attempts: 10
+      login-attempts-per-ip: 50
+      login-window: 15m
+      otp-requests: 5
+      otp-window: 1h

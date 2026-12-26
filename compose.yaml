@@ -26,39 +26,23 @@ services:
       timeout: 3s
       retries: 10
 
-  # NOTE: MinIO images were removed from Docker Hub; pulled from quay.io. If this fails, see docs/decisions/0005.
-  minio:
-    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
-    command: ["server", "/data", "--console-address", ":9001"]
+  # S3-compatible local storage. MinIO images are no longer pullable (Docker Hub and quay.io), so local dev uses
+  # Adobe S3Mock: it creates the bucket at startup and keeps files on a volume. See docs/decisions/0005.
+  s3:
+    image: adobe/s3mock:3.12.0
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-mahra-local}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-mahra-local-secret}
-    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
-    volumes: [miniodata:/data]
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  minio-init:
-    image: quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z
-    depends_on:
-      minio: {condition: service_healthy}
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-mahra-local} ${MINIO_ROOT_PASSWORD:-mahra-local-secret} &&
-      mc mb --ignore-existing local/${STORAGE_BUCKET:-mahra-media} &&
-      mc anonymous set none local/${STORAGE_BUCKET:-mahra-media}"
-    restart: "no"
+      initialBuckets: ${STORAGE_BUCKET:-mahra-media}
+      root: /data
+      retainFilesOnExit: "true"
+    ports: ["127.0.0.1:9000:9090"]
+    volumes: [s3data:/data]
 
   app:
     build: .
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
-      minio: {condition: service_healthy}
-      minio-init: {condition: service_completed_successfully}
+      s3: {condition: service_started}
     environment:
       SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-mahra}
@@ -66,10 +50,10 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-mahra-local}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:-mahra-local}
-      STORAGE_ENDPOINT: http://minio:9000
+      STORAGE_ENDPOINT: http://s3:9090
       STORAGE_BUCKET: ${STORAGE_BUCKET:-mahra-media}
-      STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER:-mahra-local}
-      STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-mahra-local-secret}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-mahra-local}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-mahra-local-secret}
     ports:
       - "8080:8080"
       - "127.0.0.1:8081:8081"   # management port: localhost only
@@ -91,4 +75,4 @@ services:
 volumes:
   pgdata:
   redisdata:
-  miniodata:
+  s3data:

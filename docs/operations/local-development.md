@@ -22,3 +22,6 @@ docker compose --profile observability up -d            # adds Prometheus + Graf
 Tests: `mvn verify` (Docker must be running; Testcontainers starts PostgreSQL, Redis and MinIO).
 
 Production and staging profiles have no defaults: every variable in `application-deployed.yml` must be set or startup fails.
+
+## Authentication in local development
+The `local` and `test` profiles use an ephemeral signing key (tokens die on restart) and a mock code sender that prints verification and reset codes to the application log. Create the first admin by setting `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` (the `test` profile uses `superadmin@mahra.test`).

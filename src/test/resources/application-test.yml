@@ -1,4 +1,3 @@
-# Container-backed values are injected by Testcontainers in tests.
 management:
   tracing:
     sampling:
@@ -11,3 +10,13 @@ mahra:
     access-key: minioadmin
     secret-key: minioadmin
     path-style-access: true
+  security:
+    jwt:
+      ephemeral-keys: true
+    rate-limits:
+      login-attempts: 8
+      login-attempts-per-ip: 1000
+      otp-requests: 50
+    bootstrap:
+      super-admin-email: superadmin@mahra.test
+      super-admin-password: Sup3rSecret-pass1
