@@ -3,6 +3,7 @@ package com.mahra.shared.security;
 import com.mahra.shared.exception.ErrorType;
 import com.mahra.shared.exception.MahraException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
@@ -20,6 +21,19 @@ public final class CurrentUser {
     public static Set<String> roles() {
         List<String> roles = jwt().getClaimAsStringList("roles");
         return roles == null ? Set.of() : Set.copyOf(roles);
+    }
+
+    /** Empty for anonymous callers (endpoints that allow both). */
+    public static Optional<UUID> optionalId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+            return Optional.of(UUID.fromString(jwt.getSubject()));
+        }
+        return Optional.empty();
+    }
+
+    public static Set<String> optionalRoles() {
+        return optionalId().isPresent() ? roles() : Set.of();
     }
 
     private static Jwt jwt() {

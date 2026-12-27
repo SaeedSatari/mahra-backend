@@ -59,7 +59,8 @@ class SecurityConfig {
                     a.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                 }
                 a.requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll();
-                a.requestMatchers(HttpMethod.GET, "/api/v1/stores/**").permitAll();
+                a.requestMatchers(HttpMethod.GET, "/api/v1/stores/**", "/api/v1/carpet-listings/**",
+                        "/api/v1/reference/**").permitAll();
                 a.requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN");
                 a.anyRequest().authenticated();
             });

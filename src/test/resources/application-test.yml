@@ -14,7 +14,7 @@ mahra:
     jwt:
       ephemeral-keys: true
     rate-limits:
-      login-attempts: 8
+      login-attempts: 20
       login-attempts-per-ip: 1000
       otp-requests: 50
     bootstrap:

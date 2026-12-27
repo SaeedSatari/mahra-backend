@@ -14,6 +14,7 @@ spring:
       ddl-auto: validate          # schema is owned by Flyway; never auto-generate
     properties:
       hibernate:
+        default_batch_fetch_size: 50
         jdbc:
           time_zone: UTC
   datasource:
@@ -72,7 +73,8 @@ mahra:
   api-docs-public: false
   cache:
     default-ttl: 10m
-    policies: {}
+    policies:
+      reference-data: 1h
   security:
     jwt:
       issuer: ${JWT_ISSUER:https://api.mahra.com}
@@ -85,3 +87,11 @@ mahra:
       login-window: 15m
       otp-requests: 5
       otp-window: 1h
+  media:
+    max-image-bytes: 15728640
+    max-document-bytes: 20971520
+    max-pixels: 30000000
+    max-dimension: 12000
+    upload-url-ttl: 15m
+    download-url-ttl: 1h
+    max-upload-inits-per-hour: 60

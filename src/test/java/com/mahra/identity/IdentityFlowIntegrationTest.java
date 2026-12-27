@@ -209,11 +209,16 @@ class IdentityFlowIntegrationTest extends AbstractIntegrationTest {
     void loginIsRateLimitedPerIdentifier() {
         String email = uniqueEmail();
         register(email);
+        int unauthorized = 0;
         HttpStatus last = null;
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 25; i++) {
             last = HttpStatus.valueOf(call(HttpMethod.POST, "/api/v1/auth/login",
                     Map.of("identifier", email, "password", "Wrong-pass-1"), null).getStatusCode().value());
+            if (last == HttpStatus.UNAUTHORIZED) {
+                unauthorized++;
+            }
         }
+        assertThat(unauthorized).isEqualTo(20); // the configured limit
         assertThat(last).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
     }
 

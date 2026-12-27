@@ -24,6 +24,7 @@ mahra:
   api-docs-public: false
   storage:
     endpoint: ${STORAGE_ENDPOINT}
+    public-endpoint: ${STORAGE_PUBLIC_ENDPOINT:}
     region: ${STORAGE_REGION}
     bucket: ${STORAGE_BUCKET}
     access-key: ${STORAGE_ACCESS_KEY}

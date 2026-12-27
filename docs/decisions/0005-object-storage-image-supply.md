@@ -1,6 +1,5 @@
 # ADR 0005: MinIO image supply risk
-Status: open (partially mitigated)
-Observed: `docker pull minio/minio:<tag>` is denied on Docker Hub (verified 2026-12-26).
-Mitigation now: tests use `adobe/s3mock` (maintained, no credentials needed); compose pulls MinIO from quay.io.
-Action before production: choose a maintained S3-compatible dev server (e.g. Garage or SeaweedFS) if quay.io images also disappear.
-Production storage is an environment-configured S3 endpoint regardless of this choice.
+Status: accepted
+Observed (2026-12-26/27): MinIO images cannot be pulled from Docker Hub (denied) or quay.io (401).
+Decision: tests and local Docker Compose use `adobe/s3mock` (maintained, pullable). Production storage is any S3-compatible service configured through environment variables; the application only uses the S3 API.
+Consequence: no MinIO web console locally. If a console or fuller S3 feature set is needed, evaluate Garage or SeaweedFS.

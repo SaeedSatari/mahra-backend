@@ -51,6 +51,7 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:-mahra-local}
       STORAGE_ENDPOINT: http://s3:9090
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:9000
       STORAGE_BUCKET: ${STORAGE_BUCKET:-mahra-media}
       STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-mahra-local}
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-mahra-local-secret}

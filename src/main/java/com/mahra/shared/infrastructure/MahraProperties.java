@@ -14,10 +14,20 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "mahra")
 public record MahraProperties(boolean apiDocsPublic, @Valid @NotNull Storage storage, @Valid @NotNull Cache cache,
-                              @Valid @NotNull Security security) {
+                              @Valid @NotNull Security security, @Valid @NotNull Media media) {
 
-    public record Storage(@NotBlank String endpoint, @NotBlank String region, @NotBlank String bucket,
-                          @NotBlank String accessKey, @NotBlank String secretKey, boolean pathStyleAccess) {}
+    /** publicEndpoint: host that browsers use for presigned URLs; defaults to endpoint when blank. */
+    public record Storage(@NotBlank String endpoint, String publicEndpoint, @NotBlank String region,
+                          @NotBlank String bucket, @NotBlank String accessKey, @NotBlank String secretKey,
+                          boolean pathStyleAccess) {
+        public String effectivePublicEndpoint() {
+            return publicEndpoint == null || publicEndpoint.isBlank() ? endpoint : publicEndpoint;
+        }
+    }
+
+    public record Media(@Min(1) long maxImageBytes, @Min(1) long maxDocumentBytes, @Min(1) long maxPixels,
+                        @Min(1) int maxDimension, @NotNull Duration uploadUrlTtl, @NotNull Duration downloadUrlTtl,
+                        @Min(1) int maxUploadInitsPerHour) {}
 
     public record Cache(@NotNull Duration defaultTtl, Map<String, Duration> policies) {
         public Cache {
