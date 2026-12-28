@@ -86,6 +86,9 @@ public class ListingModerationService {
         listing.verifyClaim(attribute, target, verifierRoles, actorId, note, clock.instant());
         audit.record(actorId, "CLAIM_VERIFICATION_CHANGED", "CARPET_LISTING", listingId.toString(),
                 Map.of("attribute", attribute.name(), "status", target.name()));
+        if (listing.status() == ListingStatus.APPROVED) {
+            events.publishEvent(new com.mahra.carpet.ListingUpdated(listingId));
+        }
         return assembler.full(listing, true);
     }
 

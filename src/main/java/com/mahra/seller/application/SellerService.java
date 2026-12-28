@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,15 +49,18 @@ public class SellerService {
     private final UserDirectory users;
     private final AuditLog audit;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     SellerService(SellerOrganizationRepository organizations, StoreRepository stores, StaffMembershipRepository staff,
-                  UserDirectory users, AuditLog audit, Clock clock) {
+                  UserDirectory users, AuditLog audit, Clock clock,
+                  ApplicationEventPublisher events) {
         this.organizations = organizations;
         this.stores = stores;
         this.staff = staff;
         this.users = users;
         this.audit = audit;
         this.clock = clock;
+        this.events = events;
     }
 
     public OrganizationView register(UUID userId, RegisterSeller cmd) {
@@ -172,6 +176,7 @@ public class SellerService {
         org.verify(level, clock.instant());
         audit.record(actorId, "SELLER_VERIFICATION_CHANGED", "SELLER_ORGANIZATION", orgId.toString(),
                 Map.of("from", previous.name(), "to", level.name()));
+        events.publishEvent(new com.mahra.seller.SellerVerificationChanged(orgId));
         return OrganizationView.of(org, stores.findByOrganizationId(orgId).orElse(null), "ADMIN");
     }
 

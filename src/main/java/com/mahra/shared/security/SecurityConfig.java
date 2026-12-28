@@ -60,7 +60,8 @@ class SecurityConfig {
                 }
                 a.requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll();
                 a.requestMatchers(HttpMethod.GET, "/api/v1/stores/**", "/api/v1/carpet-listings/**",
-                        "/api/v1/reference/**").permitAll();
+                        "/api/v1/reference/**", "/api/v1/marketplace/search", "/api/v1/marketplace/featured",
+                        "/api/v1/marketplace/listings/**").permitAll();
                 a.requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN");
                 a.anyRequest().authenticated();
             });

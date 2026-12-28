@@ -95,3 +95,8 @@ mahra:
     upload-url-ttl: 15m
     download-url-ttl: 1h
     max-upload-inits-per-hour: 60
+  inventory:
+    reservation-ttl: PT15M
+    sweep-interval: PT30S
+    sweep-batch-size: 100
+    max-active-reservations-per-buyer: 5

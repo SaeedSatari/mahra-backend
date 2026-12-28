@@ -11,3 +11,7 @@ Public: `POST /auth/register|login|refresh|logout`, `POST /auth/password-reset/r
 Authenticated: `GET|PATCH /users/me`, `POST /users/me/verification/request|confirm`, `GET /users/me/sessions`, `DELETE /users/me/sessions/{id}`,
 `POST /seller-organizations`, `GET /seller-organizations/mine`, `GET|PATCH /seller-organizations/{id}`, `PUT /seller-organizations/{id}/store`, `GET|POST /seller-organizations/{id}/staff`, `DELETE /seller-organizations/{id}/staff/{userId}`.
 Admin: `PUT /admin/users/{id}/status`, `PUT|DELETE /admin/users/{id}/roles/{role}`, `PUT /admin/seller-organizations/{id}/verification`.
+
+## Phase 3 endpoints
+Media: `POST /media/uploads`, `POST /media/{id}/complete`, `GET|DELETE /media/{id}`. Catalog: see docs/features/carpet-catalog.md. Inventory and search: see docs/features/marketplace.md.
+Collections return `{items, total, page, size}`; `size` is capped at 50.

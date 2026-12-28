@@ -74,6 +74,9 @@ public class ListingService {
         listing.changePrice(amount, currency, minorUnits(currency), clock.instant());
         audit.record(userId, "LISTING_PRICE_CHANGED", "CARPET_LISTING", listingId.toString(),
                 Map.of("currency", currency));
+        if (listing.status() == ListingStatus.APPROVED) {
+            events.publishEvent(new com.mahra.carpet.ListingUpdated(listingId));
+        }
         return assembler.full(listing, true);
     }
 

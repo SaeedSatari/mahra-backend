@@ -14,7 +14,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "mahra")
 public record MahraProperties(boolean apiDocsPublic, @Valid @NotNull Storage storage, @Valid @NotNull Cache cache,
-                              @Valid @NotNull Security security, @Valid @NotNull Media media) {
+                              @Valid @NotNull Security security, @Valid @NotNull Media media, @Valid @NotNull Inventory inventory) {
 
     /** publicEndpoint: host that browsers use for presigned URLs; defaults to endpoint when blank. */
     public record Storage(@NotBlank String endpoint, String publicEndpoint, @NotBlank String region,
@@ -24,6 +24,9 @@ public record MahraProperties(boolean apiDocsPublic, @Valid @NotNull Storage sto
             return publicEndpoint == null || publicEndpoint.isBlank() ? endpoint : publicEndpoint;
         }
     }
+
+    public record Inventory(@NotNull Duration reservationTtl, @NotNull Duration sweepInterval,
+                            @Min(1) int sweepBatchSize, @Min(1) int maxActiveReservationsPerBuyer) {}
 
     public record Media(@Min(1) long maxImageBytes, @Min(1) long maxDocumentBytes, @Min(1) long maxPixels,
                         @Min(1) int maxDimension, @NotNull Duration uploadUrlTtl, @NotNull Duration downloadUrlTtl,

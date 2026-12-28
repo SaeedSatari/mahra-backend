@@ -5,6 +5,7 @@ import com.mahra.carpet.domain.CarpetListingRepository;
 import com.mahra.carpet.domain.ListingStatus;
 import com.mahra.shared.domain.PageQuery;
 import com.mahra.shared.domain.PageResult;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,11 @@ class JpaCarpetListingRepository implements CarpetListingRepository {
     public PageResult<CarpetListing> findByStatus(ListingStatus status, PageQuery page) {
         String sortProperty = status == ListingStatus.APPROVED ? "publishedAt" : "createdAt";
         return toResult(jpa.findByStatus(status, pageable(page, sortProperty)), page);
+    }
+
+    @Override
+    public List<UUID> findIdsByOrganizationAndStatus(UUID organizationId, ListingStatus status) {
+        return jpa.findBySellerOrganizationIdAndStatus(organizationId, status).stream().map(CarpetListing::id).toList();
     }
 
     @Override

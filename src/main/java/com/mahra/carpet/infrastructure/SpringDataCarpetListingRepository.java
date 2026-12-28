@@ -2,6 +2,7 @@ package com.mahra.carpet.infrastructure;
 
 import com.mahra.carpet.domain.CarpetListing;
 import com.mahra.carpet.domain.ListingStatus;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,8 @@ interface SpringDataCarpetListingRepository extends Repository<CarpetListing, UU
     CarpetListing save(CarpetListing listing);
 
     Optional<CarpetListing> findById(UUID id);
+
+    List<CarpetListing> findBySellerOrganizationIdAndStatus(UUID organizationId, ListingStatus status);
 
     Page<CarpetListing> findByStatus(ListingStatus status, Pageable pageable);
 

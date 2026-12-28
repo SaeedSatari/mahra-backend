@@ -50,16 +50,20 @@ public abstract class CatalogTestSupport extends AbstractIntegrationTest {
         return new Seller(token, (String) res.getBody().get("id"), email);
     }
 
-    private static String cachedAdminToken;
-    private static long cachedAdminTokenAt;
+    private static final java.util.Map<Integer, String> ADMIN_TOKENS = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Long> ADMIN_TOKEN_TIMES = new java.util.HashMap<>();
 
-    /** Cached for 10 minutes (access tokens last 15) so the shared admin account is not hit by the login rate limit. */
+    /**
+     * Cached for 10 minutes (access tokens last 15) so the shared admin account is not hit by the login rate limit.
+     * Cached per application context (identified by its server port): every context signs tokens with its own key.
+     */
     protected synchronized String adminToken() {
-        if (cachedAdminToken == null || System.currentTimeMillis() - cachedAdminTokenAt > 600_000) {
-            cachedAdminToken = (String) login("superadmin@mahra.test", "Sup3rSecret-pass1").get("accessToken");
-            cachedAdminTokenAt = System.currentTimeMillis();
+        Long issuedAt = ADMIN_TOKEN_TIMES.get(port);
+        if (issuedAt == null || System.currentTimeMillis() - issuedAt > 600_000) {
+            ADMIN_TOKENS.put(port, (String) login("superadmin@mahra.test", "Sup3rSecret-pass1").get("accessToken"));
+            ADMIN_TOKEN_TIMES.put(port, System.currentTimeMillis());
         }
-        return cachedAdminToken;
+        return ADMIN_TOKENS.get(port);
     }
 
     protected String expertToken() {
@@ -188,5 +192,36 @@ public abstract class CatalogTestSupport extends AbstractIntegrationTest {
     @SuppressWarnings("unchecked")
     protected static List<Map<String, Object>> mediaOf(Map<String, Object> listing) {
         return (List<Map<String, Object>>) listing.get("media");
+    }
+
+    protected record Buyer(String id, String token) {}
+
+    protected Buyer newBuyer() {
+        String email = uniqueEmail();
+        Map<String, Object> user = register(email);
+        return new Buyer((String) user.get("id"), (String) login(email, PASSWORD).get("accessToken"));
+    }
+
+    /** Creates a listing from the given body, adds an image, submits and approves it. */
+    protected String publishListing(Seller s, Map<String, Object> body) {
+        var res = createListing(s, body);
+        assertThat(res.getStatusCode().value()).as("create: " + res.getBody()).isEqualTo(201);
+        String id = (String) res.getBody().get("id");
+        attach(s, id, uploadImage(s.token()), "IMAGE");
+        assertThat(action(s.token(), id, "submit").getStatusCode().value()).isEqualTo(200);
+        var approved = call(HttpMethod.POST, "/api/v1/admin/carpet-listings/" + id + "/approve", null, adminToken());
+        assertThat(approved.getStatusCode().value()).as("approve: " + approved.getBody()).isEqualTo(200);
+        return id;
+    }
+
+    protected ResponseEntity<Map<String, Object>> reserve(Buyer b, String listingId, int quantity) {
+        return call(HttpMethod.POST, "/api/v1/carpet-listings/" + listingId + "/reservations",
+                map("quantity", quantity), b.token());
+    }
+
+    protected String availability(String listingId) {
+        var res = call(HttpMethod.GET, "/api/v1/carpet-listings/" + listingId + "/availability", null, null);
+        assertThat(res.getStatusCode().value()).isEqualTo(200);
+        return (String) res.getBody().get("availability");
     }
 }
