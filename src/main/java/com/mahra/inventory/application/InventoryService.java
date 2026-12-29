@@ -65,7 +65,7 @@ public class InventoryService implements InventoryApi {
         if (!"APPROVED".equals(info.status())) {
             throw new MahraException(ErrorType.CONFLICT, "LISTING_NOT_AVAILABLE", "This listing is not for sale.");
         }
-        ensureInventory(listingId);
+        ensureInventory(listingId); // existence check only: loading the item here would defeat the lock below
         InventoryItem item = items.lockByListingId(listingId).orElseThrow(InventoryService::notFound);
         Instant now = clock.instant();
         Availability before = item.availability();
@@ -163,7 +163,7 @@ public class InventoryService implements InventoryApi {
 
     @Override
     public void ensureInventory(UUID listingId) {
-        if (items.findByListingId(listingId).isEmpty()) {
+        if (!items.existsByListingId(listingId)) {
             Instant now = clock.instant();
             InventoryItem item = items.save(InventoryItem.create(listingId, InventoryModel.UNIQUE, 1, null, now));
             movements.save(InventoryMovement.of(item, MovementType.INITIAL, 1, 0, null, null,

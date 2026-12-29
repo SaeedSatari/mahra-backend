@@ -20,6 +20,8 @@ class JpaInventoryItemRepository implements InventoryItemRepository {
 
     @Override public Optional<InventoryItem> findByListingId(UUID listingId) { return jpa.findByListingId(listingId); }
 
+    @Override public boolean existsByListingId(UUID listingId) { return jpa.existsByListingId(listingId); }
+
     @Override public List<InventoryItem> findByListingIdIn(Collection<UUID> ids) { return jpa.findByListingIdIn(ids); }
 
     @Override public Optional<InventoryItem> lockByListingId(UUID listingId) { return jpa.lockByListingId(listingId); }

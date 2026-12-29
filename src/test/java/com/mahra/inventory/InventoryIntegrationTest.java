@@ -79,37 +79,37 @@ class InventoryIntegrationTest extends CatalogTestSupport {
                 UUID.fromString(id))).isEqualTo(1);
     }
 
-//    @Test
-//    void concurrentBuyersNeverOversellAUniqueCarpet() throws Exception {
-//        Seller seller = newSeller();
-//        String id = publishListing(seller, completeListingBody());
-//        List<UUID> buyers = new ArrayList<>();
-//        for (int i = 0; i < 8; i++) {
-//            buyers.add(UUID.fromString(newBuyer().id()));
-//        }
-//        int successes = raceToReserve(UUID.fromString(id), buyers);
-//        assertThat(successes).isEqualTo(1);
-//        assertThat(jdbc.queryForObject("select reserved from inventory_items where listing_id = ?", Integer.class,
-//                UUID.fromString(id))).isEqualTo(1);
-//        assertThat(jdbc.queryForObject("select count(*) from inventory_reservations where listing_id = ? "
-//                + "and status = 'ACTIVE'", Integer.class, UUID.fromString(id))).isEqualTo(1);
-//    }
+    @Test
+    void concurrentBuyersNeverOversellAUniqueCarpet() throws Exception {
+        Seller seller = newSeller();
+        String id = publishListing(seller, completeListingBody());
+        List<UUID> buyers = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            buyers.add(UUID.fromString(newBuyer().id()));
+        }
+        int successes = raceToReserve(UUID.fromString(id), buyers);
+        assertThat(successes).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select reserved from inventory_items where listing_id = ?", Integer.class,
+                UUID.fromString(id))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from inventory_reservations where listing_id = ? "
+                + "and status = 'ACTIVE'", Integer.class, UUID.fromString(id))).isEqualTo(1);
+    }
 
-//    @Test
-//    void concurrentBuyersCannotReserveMoreThanTheStockedQuantity() throws Exception {
-//        Seller seller = newSeller();
-//        String id = publishListing(seller, completeListingBody());
-//        var configured = call(HttpMethod.PUT, inventoryPath(id), map("model", "STOCKED", "quantity", 3), seller.token());
-//        assertThat(configured.getStatusCode()).isEqualTo(HttpStatus.OK);
-//
-//        List<UUID> buyers = new ArrayList<>();
-//        for (int i = 0; i < 8; i++) {
-//            buyers.add(UUID.fromString(newBuyer().id()));
-//        }
-//        assertThat(raceToReserve(UUID.fromString(id), buyers)).isEqualTo(3);
-//        var inv = call(HttpMethod.GET, inventoryPath(id), null, seller.token()).getBody();
-//        assertThat(inv).containsEntry("reserved", 3).containsEntry("available", 0).containsEntry("availability", "RESERVED");
-//    }
+    @Test
+    void concurrentBuyersCannotReserveMoreThanTheStockedQuantity() throws Exception {
+        Seller seller = newSeller();
+        String id = publishListing(seller, completeListingBody());
+        var configured = call(HttpMethod.PUT, inventoryPath(id), map("model", "STOCKED", "quantity", 3), seller.token());
+        assertThat(configured.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        List<UUID> buyers = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            buyers.add(UUID.fromString(newBuyer().id()));
+        }
+        assertThat(raceToReserve(UUID.fromString(id), buyers)).isEqualTo(3);
+        var inv = call(HttpMethod.GET, inventoryPath(id), null, seller.token()).getBody();
+        assertThat(inv).containsEntry("reserved", 3).containsEntry("available", 0).containsEntry("availability", "RESERVED");
+    }
 
     /** Starts all threads together; returns how many reservations succeeded. Every failure must be NOT_AVAILABLE. */
     private int raceToReserve(UUID listingId, List<UUID> buyers) throws Exception {

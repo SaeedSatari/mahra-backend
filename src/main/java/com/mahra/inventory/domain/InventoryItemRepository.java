@@ -10,6 +10,9 @@ public interface InventoryItemRepository {
 
     Optional<InventoryItem> findByListingId(UUID listingId);
 
+    /** Existence check that does not load the entity (loading it before taking the lock would cause stale reads). */
+    boolean existsByListingId(UUID listingId);
+
     List<InventoryItem> findByListingIdIn(Collection<UUID> listingIds);
 
     /** Loads with a row lock (SELECT ... FOR UPDATE). Must be the first access to the item in the transaction. */

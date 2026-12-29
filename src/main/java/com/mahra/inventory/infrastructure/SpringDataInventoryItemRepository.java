@@ -16,6 +16,8 @@ interface SpringDataInventoryItemRepository extends Repository<InventoryItem, UU
 
     Optional<InventoryItem> findByListingId(UUID listingId);
 
+    boolean existsByListingId(UUID listingId);
+
     List<InventoryItem> findByListingIdIn(Collection<UUID> listingIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

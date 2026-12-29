@@ -1,19 +1,21 @@
 package com.mahra.search;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.mahra.support.CatalogTestSupport;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 class SearchIntegrationTest extends CatalogTestSupport {
     private static final String SEARCH = "/api/v1/marketplace/search?";
 
-    private record Fixture(String tag, Seller s1, Seller s2, String a, String b, String c) {}
+    private record Fixture(String tag, Seller s1, Seller s2, String a, String b, String c) {
+    }
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> body(String tag, String title, String region, String pile, Object price,
@@ -34,7 +36,9 @@ class SearchIntegrationTest extends CatalogTestSupport {
         return b;
     }
 
-    /** Three published listings sharing a unique text tag so tests can isolate them from other data. */
+    /**
+     * Three published listings sharing a unique text tag so tests can isolate them from other data.
+     */
     private Fixture fixture() {
         String tag = "flt" + UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         Seller s1 = newSeller();
@@ -221,50 +225,51 @@ class SearchIntegrationTest extends CatalogTestSupport {
         assertThat(ids(q)).containsExactlyInAnyOrder(f.b(), f.c());
     }
 
-//    @Test
-//    void featuredRelatedAndRecentlyViewed() {
-//        Fixture f = fixture();
-//        String admin = adminToken();
-//        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.a(), map("position", 5), admin)
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-//        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.b(), map("position", 1), admin)
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-//        @SuppressWarnings("unchecked")
-//        List<Map<String, Object>> featured = (List<Map<String, Object>>) (List<?>)
-//                callList("/api/v1/marketplace/featured", null).getBody();
-//        List<String> featuredIds = featured.stream().map(m -> (String) m.get("listingId")).toList();
-//        assertThat(featuredIds).contains(f.a(), f.b());
-//        assertThat(featuredIds.indexOf(f.b())).isLessThan(featuredIds.indexOf(f.a()));
-//        assertThat(call(HttpMethod.DELETE, "/api/v1/admin/marketplace/featured/" + f.a(), null, admin)
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-//        assertThat(callList("/api/v1/marketplace/featured", null).getBody())
-//                .noneMatch(m -> f.a().equals(m.get("listingId")));
-//        var draft = call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + createDraft(f.s1()),
-//                map("position", 0), admin);
-//        assertThat(draft.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
-//        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.c(), map("position", 0),
-//                f.s1().token()).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-//
-//        var related = callList("/api/v1/marketplace/listings/" + f.a() + "/related", null);
-//        assertThat(related.getStatusCode()).isEqualTo(HttpStatus.OK);
-//        assertThat(related.getBody()).isNotEmpty().hasSizeLessThanOrEqualTo(8)
-//                .noneMatch(m -> f.a().equals(m.get("listingId")))
-//                .allMatch(m -> "AVAILABLE".equals(m.get("availability")));
-//
-//        Buyer buyer = newBuyer();
-//        assertThat(callList("/api/v1/marketplace/recently-viewed", null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-//        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.a(), null, buyer.token())
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-//        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.b(), null, buyer.token())
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-//        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.a(), null, buyer.token())
-//                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT); // viewing again moves it to the front
-//        List<String> recent = callList("/api/v1/marketplace/recently-viewed", buyer.token()).getBody().stream()
-//                .map(m -> (String) m.get("listingId")).toList();
-//        assertThat(recent).containsExactly(f.a(), f.b());
-//        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + createDraft(f.s1()), null,
-//                buyer.token()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-//    }
+    @Test
+    void featuredRelatedAndRecentlyViewed() {
+        Fixture f = fixture();
+        String admin = adminToken();
+        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.a(), map("position", 5), admin)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.b(), map("position", 1), admin)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> featured = (List<Map<String, Object>>) (List<?>)
+                callList("/api/v1/marketplace/featured", null).getBody();
+        List<String> featuredIds = featured.stream().map(m -> (String) m.get("listingId")).toList();
+        assertThat(featuredIds).contains(f.a(), f.b());
+        assertThat(featuredIds.indexOf(f.b())).isLessThan(featuredIds.indexOf(f.a()));
+        assertThat(call(HttpMethod.DELETE, "/api/v1/admin/marketplace/featured/" + f.a(), null, admin)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(callList("/api/v1/marketplace/featured", null).getBody())
+                .noneMatch(m -> f.a().equals(m.get("listingId")));
+        var draft = call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + createDraft(f.s1()),
+                map("position", 0), admin);
+        assertThat(draft.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(call(HttpMethod.PUT, "/api/v1/admin/marketplace/featured/" + f.c(), map("position", 0),
+                f.s1().token()).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        var related = callList("/api/v1/marketplace/listings/" + f.a() + "/related", null);
+        assertThat(related.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(related.getBody()).isNotEmpty().hasSizeLessThanOrEqualTo(8)
+                .noneMatch(m -> f.a().equals(m.get("listingId")))
+                .allMatch(m -> "AVAILABLE".equals(m.get("availability")));
+
+        Buyer buyer = newBuyer();
+        assertThat(call(HttpMethod.GET, "/api/v1/marketplace/recently-viewed", null, null).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.a(), null, buyer.token())
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.b(), null, buyer.token())
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + f.a(), null, buyer.token())
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT); // viewing again moves it to the front
+        List<String> recent = callList("/api/v1/marketplace/recently-viewed", buyer.token()).getBody().stream()
+                .map(m -> (String) m.get("listingId")).toList();
+        assertThat(recent).containsExactly(f.a(), f.b());
+        assertThat(call(HttpMethod.POST, "/api/v1/marketplace/recently-viewed/" + createDraft(f.s1()), null,
+                buyer.token()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
 
     @Test
     void adminCanRebuildTheIndexFromTheSourceTables() {
